@@ -1,0 +1,11 @@
+version: 1
+
+prepare: uv sync --python 3.12
+
+run: uv run python main.py --output {output_dir} --density {density}
+
+parameters:
+  density:
+    type: number
+    default: 0.2
+    description: Initial fraction of live cells

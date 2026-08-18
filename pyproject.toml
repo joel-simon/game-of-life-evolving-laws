@@ -1,0 +1,9 @@
+[project]
+name = "game-of-life"
+version = "0.1.0"
+description = "Conway's Game of Life implemented with Taichi"
+requires-python = ">=3.9,<3.13"
+dependencies = [
+    "taichi>=1.7",
+    "numpy>=1.24",
+]
