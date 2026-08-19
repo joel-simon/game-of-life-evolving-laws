@@ -5,4 +5,5 @@ out/
 out_*/
 outputs/
 *.png
+!docs/*.png
 .DS_Store

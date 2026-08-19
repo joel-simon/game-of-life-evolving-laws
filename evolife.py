@@ -117,8 +117,6 @@ class EvoLife:
             else:
                 # Birth: majority vote over live neighbors' birth bit B[n].
                 if n >= 1:
-                    for _ in range(1):
-                        pass
                     # Count neighbors whose B[n]==1 by re-scanning (n small).
                     for di, dj in ti.ndrange((-1, 2), (-1, 2)):
                         if di != 0 or dj != 0:
