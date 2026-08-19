@@ -2,5 +2,7 @@
 __pycache__/
 *.pyc
 out/
+out_*/
 outputs/
 *.png
+.DS_Store
