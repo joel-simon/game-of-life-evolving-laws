@@ -113,6 +113,14 @@ def main():
     p.add_argument("--init", choices=["conway", "random", "mixture"],
                    default="random")
     p.add_argument("--arch", choices=["gpu", "cpu"], default="gpu")
+    p.add_argument("--forbid", default="",
+                   help="Comma list of birth bits mutation may never set, "
+                        "e.g. '0,1' to forbid spontaneous generation.")
+    p.add_argument("--engine", choices=["base", "resource"], default="base")
+    p.add_argument("--R", type=float, default=8.0)
+    p.add_argument("--cost", type=float, default=4.0)
+    p.add_argument("--regrow", type=float, default=1.0)
+    p.add_argument("--upkeep", type=float, default=1.0)
     p.add_argument("--save-frames", action="store_true")
     p.add_argument("--frame-every", type=int, default=20)
     args = p.parse_args()
@@ -120,7 +128,20 @@ def main():
     ti.init(arch=ti.gpu if args.arch == "gpu" else ti.cpu, random_seed=args.seed)
     np.random.seed(args.seed)
 
-    sim = EvoLife(n=args.n, mutation_rate=args.mutation, seed=args.seed)
+    allowed_mask = (1 << GENOME_BITS) - 1
+    if args.forbid:
+        for tok in args.forbid.split(","):
+            tok = tok.strip()
+            if tok != "":
+                allowed_mask &= ~(1 << int(tok))
+
+    sim = EvoLife(n=args.n, mutation_rate=args.mutation, seed=args.seed,
+                  allowed_mask=allowed_mask)
+    if args.engine == "resource":
+        from evolife_resource import EvoLifeResource
+        sim = EvoLifeResource(n=args.n, mutation_rate=args.mutation,
+                              R=args.R, cost=args.cost, regrow=args.regrow,
+                              upkeep=args.upkeep, allowed_mask=allowed_mask)
     rng = np.random.default_rng(args.seed)
     N = args.n
     alive0 = (rng.random((N, N)) < args.density).astype(np.int32)

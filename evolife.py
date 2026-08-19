@@ -26,9 +26,13 @@ GENOME_BITS = 18  # bits 0..8 = birth B[n], bits 9..17 = survival S[n]
 
 @ti.data_oriented
 class EvoLife:
-    def __init__(self, n=256, mutation_rate=0.001, seed=0):
+    def __init__(self, n=256, mutation_rate=0.001, seed=0, allowed_mask=(1 << GENOME_BITS) - 1):
         self.N = n
         self.mutation_rate = mutation_rate
+        # allowed_mask: bits that mutation is permitted to SET to 1. Bits not in
+        # the mask can still be turned off but never on, so evolution cannot
+        # discover them (e.g. forbid B0/B1 spontaneous generation).
+        self.allowed_mask = int(allowed_mask)
         # State: 1 = alive, 0 = dead.
         self.state = ti.field(ti.i32, shape=(n, n))
         self.next_state = ti.field(ti.i32, shape=(n, n))
@@ -131,6 +135,9 @@ class EvoLife:
                             # Point mutation.
                             if ti.random() < self.mutation_rate:
                                 bit = 1 - bit
+                            # Forbidden bits may never be set to 1.
+                            if bit == 1 and ((self.allowed_mask >> b) & 1) == 0:
+                                bit = 0
                             if bit == 1:
                                 g |= (1 << b)
                         new_genome = g
