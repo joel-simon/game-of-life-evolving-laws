@@ -110,8 +110,11 @@ def main():
     p.add_argument("--density", type=float, default=0.3)
     p.add_argument("--mutation", type=float, default=0.001)
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--init", choices=["conway", "random", "mixture"],
+    p.add_argument("--init", choices=["conway", "random", "mixture", "two"],
                    default="random")
+    p.add_argument("--law-a", default="B3/S012345")
+    p.add_argument("--law-b", default="B1/S012345")
+    p.add_argument("--frac-a", type=float, default=0.5)
     p.add_argument("--arch", choices=["gpu", "cpu"], default="gpu")
     p.add_argument("--forbid", default="",
                    help="Comma list of birth bits mutation may never set, "
@@ -151,6 +154,14 @@ def main():
         highlife = rule_to_genome([3, 6], [2, 3])
         pick = rng.random((N, N)) < 0.5
         g0 = np.where(pick, CONWAY, highlife).astype(np.int32)
+    elif args.init == "two":
+        def _parse(s):
+            bp, sp = s.split("/")
+            return rule_to_genome([int(c) for c in bp[1:]],
+                                  [int(c) for c in sp[1:]])
+        ga, gb = _parse(args.law_a), _parse(args.law_b)
+        pick = rng.random((N, N)) < args.frac_a
+        g0 = np.where(pick, ga, gb).astype(np.int32)
     else:  # random laws
         g0 = rng.integers(0, 1 << GENOME_BITS, size=(N, N), dtype=np.int32)
     g0 = np.where(alive0 == 1, g0, 0).astype(np.int32)

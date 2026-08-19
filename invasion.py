@@ -29,7 +29,7 @@ from evolife import EvoLife, GENOME_BITS
 from evolve import rule_to_genome, rule_str, CONWAY
 
 
-def run_pair(sim, N, resident_g, invader_g, invader_frac, density, steps, rng):
+def run_pair(sim, N, resident_g, invader_g, invader_frac, density, steps, rng, R=None):
     """Seed resident+invader mixture, return invader share time series."""
     alive0 = (rng.random((N, N)) < density).astype(np.int32)
     pick_inv = rng.random((N, N)) < invader_frac
@@ -64,6 +64,11 @@ def main():
     p.add_argument("--arch", choices=["gpu", "cpu"], default="gpu")
     p.add_argument("--law-a", default="B3/S23")
     p.add_argument("--law-b", default="B36/S23")
+    p.add_argument("--engine", choices=["base", "resource"], default="base")
+    p.add_argument("--R", type=float, default=8.0)
+    p.add_argument("--cost", type=float, default=3.0)
+    p.add_argument("--regrow", type=float, default=1.0)
+    p.add_argument("--upkeep", type=float, default=1.0)
     args = p.parse_args()
 
     ti.init(arch=ti.gpu if args.arch == "gpu" else ti.cpu)
@@ -79,6 +84,11 @@ def main():
     B = parse_rule(args.law_b)
 
     sim = EvoLife(n=args.n, mutation_rate=0.0)
+    if args.engine == "resource":
+        from evolife_resource import EvoLifeResource
+        sim = EvoLifeResource(n=args.n, mutation_rate=0.0, R=args.R,
+                              cost=args.cost, regrow=args.regrow,
+                              upkeep=args.upkeep)
     fracs = [0.02, 0.1, 0.25, 0.5, 0.75, 0.9]
     results = {"law_a": args.law_a, "law_b": args.law_b, "runs": []}
 
